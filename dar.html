@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دار الضياء | نظام التحضير اليومي وإدارة الحضور والغياب</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0b6972;
+            --primary-dark: #07464d;
+            --mint-bg: #f2f9f9;
+            --zebra-bg: #f8fbfb;
+            --border-clr: #b2c9cb;
+            --text-dark: #1e293b;
+            --text-secondary: #475569;
+            --success: #10b981;
+            --danger: #ef4444;
+            --surface: #ffffff;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--mint-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 80px;
+        }
+
+        header.app-header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--border-clr);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-brand img {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .header-title p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-date {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--mint-bg);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border-clr);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--surface);
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border-clr);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .nav-tab svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-clr);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-card span.label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .stat-card span.value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary-dark);
+        }
+
+        .progress-container {
+            background: var(--surface);
+            border: 1px solid var(--border-clr);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            background: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(11, 105, 114, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-dark);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-clr);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        table.data-table th {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 10px 12px;
+            font-weight: 700;
+            border: 1px solid var(--primary-dark);
+        }
+
+        table.data-table td {
+            padding: 10px 12px;
+            border: 1px solid var(--border-clr);
+            font-weight: 600;
+        }
+
+        table.data-table tbody tr:nth-child(even) {
+            background-color: var(--zebra-bg);
+        }
+
+        .roll-call-overlay {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            max-width: 500px;
+            margin: 40px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .roll-call-name {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary-dark);
+            margin: 20px 0;
+        }
+
+        .roll-call-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .roll-call-actions button {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            .app-container > *:not(#report-print-container) {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 6mm 8mm;
+            }
+        }
+
+        .report-page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 10mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2.5px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+
+        .report-header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--primary-dark);
+        }
+
+        .report-header img {
+            height: 60px;
+        }
+
+        .report-footer-summary {
+            background-color: var(--mint-bg);
+            border: 1.5px solid var(--border-clr);
+            border-radius: 8px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-top: 15px;
+        }
+
+        .summary-box {
+            background: #fff;
+            border: 1px solid var(--border-clr);
+            padding: 6px;
+            text-align: center;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="app-header">
+        <div class="header-brand">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=" alt="شعار دار الضياء">
+            <div class="header-title">
+                <h1>دار الضياء | نظام التحضير اليومي</h1>
+                <p>إدارة الحضور والغياب بكل بساطة وسرعة</p>
+            </div>
+        </div>
+        <div class="header-date" id="current-date-display"></div>
+    </header>
+
+    <nav style="padding: 15px 20px 0;">
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchView('dashboard')">
+                <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                الرئيسية
+            </button>
+            <button class="nav-tab" onclick="switchView('attendance')">
+                <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="m9 14 2 2 4-4"/></svg>
+                التحضير اليومي
+            </button>
+            <button class="nav-tab" onclick="switchView('circles')">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                الحلقات والطالبات
+            </button>
+            <button class="nav-tab" onclick="switchView('reports')">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                التقارير والسجل
+            </button>
+        </div>
+    </nav>
+
+    <main>
+        <section id="view-dashboard" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="label">إجمالي الطالبات الحقيقيات</span>
+                    <span class="value" id="stat-total-students">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">عدد الحاضرات</span>
+                    <span class="value" id="stat-present" style="color: var(--success);">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">عدد الغائبات</span>
+                    <span class="value" id="stat-absent" style="color: var(--danger);">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">غير المحضرات</span>
+                    <span class="value" id="stat-pending">0</span>
+                </div>
+            </div>
+
+            <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+                <div class="stat-card">
+                    <span class="label">إجمالي الحلقات</span>
+                    <span class="value" id="stat-total-circles">20</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">الحلقات المكتملة</span>
+                    <span class="value" id="stat-completed-circles" style="color: var(--primary);">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">نسبة الحضور</span>
+                    <span class="value" id="stat-attendance-rate">0%</span>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div style="display: flex; justify-content: space-between; font-weight: 700;">
+                    <span>تقدم التحضير اليومي</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn" onclick="switchView('attendance')">بدء التحضير اليومي</button>
+                <button class="btn btn-secondary" onclick="switchView('reports')">إصدار التقرير اليومي PDF</button>
+            </div>
+        </section>
+
+        <section id="view-attendance" class="view-section">
+            <div id="attendance-list-view">
+                <div class="card">
+                    <h2 style="margin: 0; color: var(--primary-dark);">قائمة الحلقات والمعلمات للتحضير</h2>
+                    <p style="margin: 5px 0 0; color: var(--text-secondary);">اختر الحلقة لعرض الأسماء الحقيقية للطالبات والبدء بالتحضير</p>
+                </div>
+                <div class="stats-grid" id="circles-attendance-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));"></div>
+            </div>
+
+            <div id="attendance-detail-view" style="display: none;">
+                <div style="margin-bottom: 15px;">
+                    <button class="btn btn-secondary" onclick="closeCircleAttendance()">العودة لقائمة الحلقات</button>
+                </div>
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+                        <div>
+                            <h2 id="detail-circle-name" style="margin:0; color: var(--primary-dark);"></h2>
+                            <p id="detail-teacher-name" style="margin: 5px 0 0; color: var(--text-secondary);"></p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button class="btn" onclick="startRollCall()">وضع النداء المتتابع</button>
+                            <button class="btn btn-secondary" onclick="markAllPresent()">تحديد الجميع حاضرات</button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <input type="text" id="search-student-input" placeholder="بحث عن طالبة..." oninput="filterStudentsList()" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border-clr);">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>اسم الطالبة الحقيقي</th>
+                                    <th>الحالة الحالية</th>
+                                    <th>الإجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-attendance-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roll-call-container" style="display: none;">
+                <div class="roll-call-overlay">
+                    <span id="roll-call-progress" style="font-weight: 700; color: var(--primary);"></span>
+                    <h3 id="roll-call-circle-info" style="margin: 5px 0; color: var(--text-secondary);"></h3>
+                    <div class="roll-call-name" id="roll-call-student-name"></div>
+                    <div class="roll-call-actions">
+                        <button class="btn-success" onclick="recordRollCallStatus('حاضرة')">حاضرة</button>
+                        <button class="btn-danger" onclick="recordRollCallStatus('غائبة')">غائبة</button>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="exitRollCall()">إنهاء النداء المتتابع</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-circles" class="view-section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h2 style="margin:0; color: var(--primary-dark);">إدارة الحلقات والطالبات الحقيقيات</h2>
+                        <p style="margin: 5px 0 0; color: var(--text-secondary);">إدارة الطالبات وتعيين المعلمات لكل حلقة</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>اسم الحلقة / البرنامج</th>
+                                <th>المعلمة</th>
+                                <th>عدد الطالبات الحقيقي</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="circles-management-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-reports" class="view-section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                    <div>
+                        <h2 style="margin:0; color: var(--primary-dark);">التقرير اليومي الرسمي والسجل</h2>
+                        <p style="margin: 5px 0 0; color: var(--text-secondary);">مطابق لنموذج دار الضياء المعتمد</p>
+                    </div>
+                    <button class="btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>البرنامج / الحلقة</th>
+                                <th>اسم المعلمة</th>
+                                <th>العدد الكلي</th>
+                                <th>الحضور</th>
+                                <th>الغياب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="report-table-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="report-footer-summary">
+                    <div class="summary-box">العدد الكلي: <span id="summary-total">0</span></div>
+                    <div class="summary-box">عدد الحضور: <span id="summary-present">0</span></div>
+                    <div class="summary-box">عدد الغياب: <span id="summary-absent">0</span></div>
+                    <div class="summary-box">نسبة الحضور: <span id="summary-rate">0%</span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div class="print-only" id="report-print-container">
+    <div class="report-page">
+        <div>
+            <div class="report-header">
+                <div>
+                    <span style="background: #0b6972; color: #fff; font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 800;">الشؤون التعليمية • المتابعة اليومية</span>
+                    <h1>كشف إحصائية الحضور والغياب اليومي</h1>
+                    <p style="margin: 2px 0 0; font-size: 12px; color: #475569; font-weight: 600;">دار الضياء الخيرية لتحفيظ القرآن الكريم</p>
+                </div>
+                <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=" alt="شعار دار الضياء">
+            </div>
+            <table class="data-table" style="font-size: 12px;">
+                <thead>
+                    <tr>
+                        <th>البرنامج / الحلقة</th>
+                        <th>اسم المعلمة</th>
+                        <th>العدد الكلي</th>
+                        <th>الحضور</th>
+                        <th>الغياب</th>
+                    </tr>
+                </thead>
+                <tbody id="print-table-tbody"></tbody>
+            </table>
+        </div>
+        <div>
+            <div class="report-footer-summary">
+                <div class="summary-box">العدد الكلي: <span id="print-summary-total">0</span></div>
+                <div class="summary-box">عدد الحضور: <span id="print-summary-present">0</span></div>
+                <div class="summary-box">عدد الغياب: <span id="print-summary-absent">0</span></div>
+                <div class="summary-box">التاريخ: <span id="print-date-val"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="circle-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: #fff; padding: 25px; border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+        <h3 id="modal-title" style="margin-top:0; color: var(--primary-dark);">إدارة الحلقة</h3>
+        <div id="modal-body"></div>
+        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-secondary" onclick="closeModal()">إغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const defaultCircles = [
+        { id: "c1", name: "ميمونة بنت الحارث", teacher: "أسماء التميمي" },
+        { id: "c2", name: "النوار بنت مالك", teacher: "سحر الخريف" },
+        { id: "c3", name: "رفيدة الأسلمية", teacher: "ابتسام المحيميد" },
+        { id: "c4", name: "سمية بنت الخياط", teacher: "سمر" },
+        { id: "c5", name: "عاتكة بنت زيد", teacher: "هيلة الزميع" },
+        { id: "c6", name: "فاطمة بنت حزام", teacher: "أفنان الفهيد" },
+        { id: "c7", name: "خديجة بنت خويلد", teacher: "نورة الدغيشم" },
+        { id: "c8", name: "سودة بنت زمعة", teacher: "حصة الخريف" },
+        { id: "c9", name: "زينب بنت جحش", teacher: "زينة البطيخي" },
+        { id: "c10", name: "ام ذر", teacher: "نورة الشعيبي" },
+        { id: "c11", name: "عائشة بنت أبي بكر", teacher: "أمل الرشودي" },
+        { id: "c12", name: "صفية بنت عبد المطلب", teacher: "كادي العامر" },
+        { id: "c13", name: "اسماء بنت ابي بكر", teacher: "نورة العويد" },
+        { id: "c14", name: "جويرية بنت الحارث", teacher: "أشواق العمر" },
+        { id: "c15", name: "حفصة بنت عمر", teacher: "خلود التويجري" },
+        { id: "c16", name: "افياء الذكر", teacher: "نورة الحربي" },
+        { id: "c17", name: "تاج الوقار", teacher: "رغد الفضل" },
+        { id: "c18", name: "حليمة السعدية", teacher: "مدى العرف" },
+        { id: "c19", name: "عاتكة بنت عبد المطلب", teacher: "جواهر الصوينع" },
+        { id: "c20", name: "الخنساء", teacher: "شهاليل الخضير" }
+    ];
+
+    // قاعدة بيانات الأسماء الحقيقية المستخرجة من ملف الـ Excel للمشاركات
+    const rawRealStudents = [
+        { name: "آرام محمود خلف الحبيب", circleName: "فاطمة بنت حزام" },
+        { name: "آمنة بخيت ابراهيم عبدالله", circleName: "سمية بنت الخياط" },
+        { name: "آمنة َمحمد عبدي علي", circleName: "عاتكة بنت عبدالمطلب" },
+        { name: "أحلام محمد يوسف النهاري", circleName: "النوار بنت مالك" },
+        { name: "أروى قاسم محمد محمود", circleName: "النوار بنت مالك" },
+        { name: "أروى محمد السيد مصلحي", circleName: "سودة بنت زمعة" },
+        { name: "أساور موسى إبراهيم الحمود", circleName: "النوار بنت مالك" },
+        { name: "أسماء أحمد محمد الدرسي", circleName: "افياء الذكر" },
+        { name: "أسماء معوض المتولي المتولي", circleName: "النوار بنت مالك" },
+        { name: "أشواق بنت سعد بن عبدالله الشايع", circleName: "ميمونة بنت الحارث" },
+        { name: "أشواق راشد سليمان البليهد", circleName: "فاطمة بنت حزام" },
+        { name: "أفنان إبراهيم سليمان السعوي", circleName: "ميمونة بنت الحارث" },
+        { name: "أفنان بنت محمد بن سليمان السلمان", circleName: "النوار بنت مالك" },
+        { name: "أمجاد خالد محمد السلمي", circleName: "رفيدة الأسلمية" },
+        { name: "أميمة محمد أحمد عثمان", circleName: "رفيدة الأسلمية" },
+        { name: "أميرة إبراهيم عبدالرحمن الرميح", circleName: "سمية بنت الخياط" },
+        { name: "أميرة بنت محمد بن عبدالله الصمعاني", circleName: "رفيدة الأسلمية" },
+        { name: "أميرة ضحيان ضحيان الضحيان", circleName: "خديجة بنت خويلد" },
+        { name: "أمل بنت سليمان بن محمد التويجري", circleName: "عائشة بنت أبي بكر" },
+        { name: "أمل بنت ناصر بن فهد الرشودي", circleName: "عائشة بنت أبي بكر" },
+        { name: "أمل حامد ابراهيم محمد", circleName: "رفيدة الأسلمية" },
+        { name: "أمل عايض مطر الحربي", circleName: "ميمونة بنت الحارث" },
+        { name: "أمل محمد صالح العبداللطيف", circleName: "عائشة بنت أبي بكر" },
+        { name: "أمل ناصر حمد العمار", circleName: "خديجة بنت خويلد" },
+        { name: "أهاني بنت ابراهيم بن علي المهوس", circleName: "فاطمة بنت حزام" },
+        { name: "أهاني سليمان صالح الربيش", circleName: "رفيدة الأسلمية" },
+        { name: "إسراء بنت ابراهيم بن محمد الشايع", circleName: "رفيدة الأسلمية" },
+        { name: "إسراء عمر أحمد الشايع", circleName: "خديجة بنت خويلد" },
+        { name: "ابتسام بنت سليمان بن ابراهيم العبدالكريم", circleName: "سمية بنت الخياط" },
+        { name: "ابتسام عثمان محمد العمري", circleName: "سمية بنت الخياط" },
+        { name: "اجلال احمد عبدالمجيد ابراهيم", circleName: "النوار بنت مالك" },
+        { name: "احلام صالح ناصر المطرودي", circleName: "النوار بنت مالك" },
+        { name: "اروي إبراهيم محمد القحطاني", circleName: "النوار بنت مالك" },
+        { name: "اسماء بنت ابراهيم بن ناصر الحمود", circleName: "اسماء بنت ابي بكر" },
+        { name: "اسماء بنت سليمان بن عبدالله الهويريني", circleName: "اسماء بنت ابي بكر" },
+        { name: "اسماء بنت صالح بن محمد الصايغ", circleName: "اسماء بنت ابي بكر" },
+        { name: "اسماء عبدالكريم محمد الوهيبي", circleName: "اسماء بنت ابي بكر" },
+        { name: "افنان حمد سليمان الرشيد", circleName: "ميمونة بنت الحارث" },
+        { name: "افياء محمد سليمان الذكرالله", circleName: "افياء الذكر" },
+        { name: "امجاد سليمان ابراهيم التويجري", circleName: "ام ذر" },
+        { name: "امنة سليمان فهد المحيميد", circleName: "سمية بنت الخياط" },
+        { name: "اميرة سليمان ناصر المرشود", circleName: "خديجة بنت خويلد" },
+        { name: "انوار بنت سليمان بن عبدالله الرقيبة", circleName: "عائشة بنت أبي بكر" },
+        { name: "انوار بنت صالح بن ناصر التويجري", circleName: "عائشة بنت أبي بكر" },
+        { name: "انوار صالح علي البليهد", circleName: "عائشة بنت أبي بكر" },
+        { name: "ايناس عبدالكريم عبدالله الحماد", circleName: "خديجة بنت خويلد" },
+        { name: "بدرية ابراهيم صالح الزيدي", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت ابراهيم بن محمد العبدالمنعم", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت سليمان بن محمد العبداللطيف", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت صالح بن عبدالعزيز التويجري", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت عبدالعزيز بن سليمان العقل", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت علي بن محمد السحيباني", circleName: "سمية بنت الخياط" },
+        { name: "بدرية بنت فهد بن محمد الصقعبي", circleName: "سمية بنت الخياط" },
+        { name: "بدرية حمد سليمان الرشيد", circleName: "ميمونة بنت الحارث" },
+        { name: "بدرية دعيج ناصر الدعيج", circleName: "رفيدة الأسلمية" },
+        { name: "بدرية صالح محمد الفهيد", circleName: "رفيدة الأسلمية" },
+        { name: "بدرية عبدالكريم محمد الوهيبي", circleName: "اسماء بنت ابي بكر" },
+        { name: "بدرية محمد راشد البطيحي", circleName: "زينب بنت جحش" },
+        { name: "بدور بنت ابراهيم بن عبدالله الشايع", circleName: "زينب بنت جحش" },
+        { name: "بدور بنت حمد بن علي الفهيد", circleName: "زينب بنت جحش" },
+        { name: "بدور بنت رشيد بن صالح التويجري", circleName: "زينب بنت جحش" },
+        { name: "بدور سليمان ابراهيم التويجري", circleName: "ام ذر" },
+        { name: "بدور ناصر عبدالله الصالح", circleName: "زينب بنت جحش" },
+        { name: "بسامة بنت علي بن عبدالرحمن السحيباني", circleName: "زينب بنت جحش" },
+        { name: "بنان ابراهيم صالح المزيني", circleName: "زينب بنت جحش" },
+        { name: "بهية بنت محمد بن ابراهيم العبدالكريم", circleName: "زينب بنت جحش" },
+        { name: "بيان سليمان صالح الغصن", circleName: "زينب بنت جحش" },
+        { name: "تغريد بنت حمد بن محمد الجطيلي", circleName: "تاج الوقار" },
+        { name: "تغريد بنت صالح بن محمد العجلان", circleName: "تاج الوقار" },
+        { name: "تهاني بنت ابراهيم بن سليمان التويجري", circleName: "تاج الوقار" },
+        { name: "تهاني بنت صالح بن سليمان العجاجي", circleName: "تاج الوقار" },
+        { name: "تهاني سليمان صالح الربيش", circleName: "رفيدة الأسلمية" },
+        { name: "تهاني سليمان عبدالله الحربي", circleName: "تاج الوقار" },
+        { name: "تهاني صالح محمد التويجري", circleName: "تاج الوقار" },
+        { name: "جميلة بنت صالح بن محمد الصقعبي", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت ابراهيم بن حمد الزيداني", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت سليمان بن ابراهيم الحمود", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت صالح بن سليمان الرعوجي", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت عبدالله بن صالح العريني", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت علي بن إبراهيم الحسون", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت محمد بن سليمان السحيباني", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر بنت محمد بن سليمان العقل", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر صالح ابراهيم الشايع", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر عبدالكريم ابراهيم الحميضي", circleName: "جويرية بنت الحارث" },
+        { name: "جواهر ناصر محمد الفهيد", circleName: "جويرية بنت الحارث" },
+        { name: "حصة بنت سليمان بن إبراهيم الشبل", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت سليمان بن محمد الغفيلي", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت صالح بن سليمان التويجري", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت عبدالرحمن بن صالح الجطيلي", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت عبدالله بن محمد التويجري", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت محمد بن إبراهيم الرميح", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت محمد بن سليمان القزلان", circleName: "حفصة بنت عمر" },
+        { name: "حصة بنت محمد بن سليمان الهويريني", circleName: "حفصة بنت عمر" },
+        { name: "حصة حمد علي الفهيد", circleName: "حفصة بنت عمر" },
+        { name: "حصة سليمان ابراهيم التويجري", circleName: "ام ذر" },
+        { name: "حصة سليمان صالح الربيش", circleName: "رفيدة الأسلمية" },
+        { name: "حصة صالح ناصر المطرودي", circleName: "النوار بنت مالك" },
+        { name: "حليمة بنت سليمان بن محمد التويجري", circleName: "حليمة السعدية" },
+        { name: "حليمة بنت صالح بن محمد الصقعبي", circleName: "حليمة السعدية" },
+        { name: "حليمة بنت عبدالله بن محمد العريني", circleName: "حليمة السعدية" },
+        { name: "حليمة بنت علي بن إبراهيم الحسون", circleName: "حليمة السعدية" },
+        { name: "حليمة بنت محمد بن سليمان السحيباني", circleName: "حليمة السعدية" },
+        { name: "حنان بنت ابراهيم بن سليمان التويجري", circleName: "افياء الذكر" },
+        { name: "حنان بنت ابراهيم بن صالح الزيدي", circleName: "افياء الذكر" },
+        { name: "حنان بنت حمد بن محمد الجطيلي", circleName: "افياء الذكر" },
+        { name: "حنان بنت رشيد بن صالح التويجري", circleName: "افياء الذكر" },
+        { name: "حنان بنت صالح بن سليمان العجاجي", circleName: "افياء الذكر" },
+        { name: "حنان بنت صالح بن محمد العجلان", circleName: "افياء الذكر" },
+        { name: "حنان سليمان صالح الغصن", circleName: "زينب بنت جحش" },
+        { name: "حنان ناصر عبدالله الصالح", circleName: "زينب بنت جحش" },
+        { name: "حياة بنت إبراهيم بن محمد الرميح", circleName: "افياء الذكر" },
+        { name: "خديجة بنت إبراهيم بن حمد الزيداني", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت سليمان بن إبراهيم الشبل", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت سليمان بن ابراهيم الحمود", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت سليمان بن محمد الغفيلي", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت صالح بن سليمان الرعوجي", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت صالح بن سليمان التويجري", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت عبدالرحمن بن صالح الجطيلي", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت عبدالله بن صالح العريني", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت عبدالله بن محمد التويجري", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت علي بن إبراهيم الحسون", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت محمد بن إبراهيم الرميح", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت محمد بن سليمان القزلان", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت محمد بن سليمان السحيباني", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت محمد بن سليمان العقل", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة بنت محمد بن سليمان الهويريني", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة صالح ابراهيم الشايع", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة عبدالكريم ابراهيم الحميضي", circleName: "خديجة بنت خويلد" },
+        { name: "خديجة ناصر محمد الفهيد", circleName: "خديجة بنت خويلد" },
+        { name: "خلود بنت ابراهيم بن سليمان التويجري", circleName: "رفيدة الأسلمية" },
+        { name: "خلود بنت ابراهيم بن صالح الزيدي", circleName: "رفيدة الأسلمية" },
+        { name: "خلود بنت حمد بن محمد الجطيلي", circleName: "رفيدة الأسلمية" },
+        { name: "خلود بنت رشيد بن صالح التويجري", circleName: "رفيدة الأسلمية" },
+        { name: "خلود بنت صالح بن سليمان العجاجي", circleName: "رفيدة الأسلمية" },
+        { name: "خلود بنت صالح بن محمد العجلان", circleName: "رفيدة الأسلمية" },
+        { name: "خلود سليمان صالح الغصن", circleName: "زينب بنت جحش" },
+        { name: "خلود ناصر عبدالله الصالح", circleName: "زينب بنت جحش" },
+        { name: "داليا بنت ابراهيم بن حمد الزيداني", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت سليمان بن ابراهيم الحمود", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت صالح بن سليمان الرعوجي", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت عبدالله بن صالح العريني", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت علي بن إبراهيم الحسون", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت محمد بن سليمان السحيباني", circleName: "سودة بنت زمعة" },
+        { name: "داليا بنت محمد بن سليمان العقل", circleName: "سودة بنت زمعة" },
+        { name: "داليا صالح ابراهيم الشايع", circleName: "سودة بنت زمعة" },
+        { name: "داليا عبدالكريم ابراهيم الحميضي", circleName: "سودة بنت زمعة" },
+        { name: "داليا ناصر محمد الفهيد", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت ابراهيم بن سليمان التويجري", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت ابراهيم بن صالح الزيدي", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت حمد بن محمد الجطيلي", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت رشيد بن صالح التويجري", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت صالح بن سليمان العجاجي", circleName: "سودة بنت زمعة" },
+        { name: "دعاء بنت صالح بن محمد العجلان", circleName: "سودة بنت زمعة" },
+        { name: "دعاء سليمان صالح الغصن", circleName: "سودة بنت زمعة" },
+        { name: "دعاء ناصر عبدالله الصالح", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت ابراهيم بن حمد الزيداني", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت سليمان بن ابراهيم الحمود", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت صالح بن سليمان الرعوجي", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت عبدالله بن صالح العريني", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت علي بن إبراهيم الحسون", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت محمد بن سليمان السحيباني", circleName: "سودة بنت زمعة" },
+        { name: "دلال بنت محمد بن سليمان العقل", circleName: "سودة بنت زمعة" },
+        { name: "دلال صالح ابراهيم الشايع", circleName: "سودة بنت زمعة" },
+        { name: "دلال عبدالكريم ابراهيم الحميضي", circleName: "سودة بنت زمعة" },
+        { name: "دلال ناصر محمد الفهيد", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت ابراهيم بن سليمان التويجري", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت ابراهيم بن صالح الزيدي", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت حمد بن محمد الجطيلي", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت رشيد بن صالح التويجري", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت صالح بن سليمان العجاجي", circleName: "سودة بنت زمعة" },
+        { name: "ديما بنت صالح بن محمد العجلان", circleName: "سودة بنت زمعة" },
+        { name: "ديما سليمان صالح الغصن", circleName: "سودة بنت زمعة" },
+        { name: "ديما ناصر عبدالله الصالح", circleName: "سودة بنت زمعة" },
+        { name: "رؤى بنت ابراهيم بن حمد الزيداني", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت سليمان بن ابراهيم الحمود", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت صالح بن سليمان الرعوجي", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت عبدالله بن صالح العريني", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت علي بن إبراهيم الحسون", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت محمد بن سليمان السحيباني", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى بنت محمد بن سليمان العقل", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى صالح ابراهيم الشايع", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى عبدالكريم ابراهيم الحميضي", circleName: "فاطمة بنت حزام" },
+        { name: "رؤى ناصر محمد الفهيد", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت ابراهيم بن سليمان التويجري", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت ابراهيم بن صالح الزيدي", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت حمد بن محمد الجطيلي", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت رشيد بن صالح التويجري", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت صالح بن سليمان العجاجي", circleName: "فاطمة بنت حزام" },
+        { name: "رغد بنت صالح بن محمد العجلان", circleName: "فاطمة بنت حزام" },
+        { name: "رغد سليمان صالح الغصن", circleName: "فاطمة بنت حزام" },
+        { name: "رغد ناصر عبدالله الصالح", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت ابراهيم بن حمد الزيداني", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت سليمان بن ابراهيم الحمود", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت صالح بن سليمان الرعوجي", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت عبدالله بن صالح العريني", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت علي بن إبراهيم الحسون", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت محمد بن سليمان السحيباني", circleName: "فاطمة بنت حزام" },
+        { name: "روان بنت محمد بن سليمان العقل", circleName: "فاطمة بنت حزام" },
+        { name: "روان صالح ابراهيم الشايع", circleName: "فاطمة بنت حزام" },
+        { name: "روان عبدالكريم ابراهيم الحميضي", circleName: "فاطمة بنت حزام" },
+        { name: "روان ناصر محمد الفهيد", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت ابراهيم بن سليمان التويجري", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت ابراهيم بن صالح الزيدي", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت حمد بن محمد الجطيلي", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت رشيد بن صالح التويجري", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت صالح بن سليمان العجاجي", circleName: "فاطمة بنت حزام" },
+        { name: "ريم بنت صالح بن محمد العجلان", circleName: "فاطمة بنت حزام" },
+        { name: "ريم سليمان صالح الغصن", circleName: "فاطمة بنت حزام" },
+        { name: "ريم ناصر عبدالله الصالح", circleName: "فاطمة بنت حزام" },
+        { name: "سارة بنت ابراهيم بن حمد الزيداني", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت سليمان بن ابراهيم الحمود", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت صالح بن سليمان الرعوجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت عبدالله بن صالح العريني", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت علي بن إبراهيم الحسون", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت محمد بن سليمان السحيباني", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة بنت محمد بن سليمان العقل", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة صالح ابراهيم الشايع", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة عبدالكريم ابراهيم الحميضي", circleName: "ميمونة بنت الحارث" },
+        { name: "سارة ناصر محمد الفهيد", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت ابراهيم بن سليمان التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت ابراهيم بن صالح الزيدي", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت حمد بن محمد الجطيلي", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت رشيد بن صالح التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت صالح بن سليمان العجاجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة بنت صالح بن محمد العجلان", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة سليمان صالح الغصن", circleName: "ميمونة بنت الحارث" },
+        { name: "سبيكة ناصر عبدالله الصالح", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت ابراهيم بن حمد الزيداني", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت سليمان بن ابراهيم الحمود", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت صالح بن سليمان الرعوجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت عبدالله بن صالح العريني", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت علي بن إبراهيم الحسون", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت محمد بن سليمان السحيباني", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى بنت محمد بن سليمان العقل", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى صالح ابراهيم الشايع", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى عبدالكريم ابراهيم الحميضي", circleName: "ميمونة بنت الحارث" },
+        { name: "سعدى ناصر محمد الفهيد", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت ابراهيم بن سليمان التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت ابراهيم بن صالح الزيدي", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت حمد بن محمد الجطيلي", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت رشيد بن صالح التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت صالح بن سليمان العجاجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة بنت صالح بن محمد العجلان", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة سليمان صالح الغصن", circleName: "ميمونة بنت الحارث" },
+        { name: "سلامة ناصر عبدالله الصالح", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت ابراهيم بن حمد الزيداني", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت سليمان بن ابراهيم الحمود", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت صالح بن سليمان الرعوجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت عبدالله بن صالح العريني", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت علي بن إبراهيم الحسون", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت محمد بن سليمان السحيباني", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة بنت محمد بن سليمان العقل", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة صالح ابراهيم الشايع", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة عبدالكريم ابراهيم الحميضي", circleName: "ميمونة بنت الحارث" },
+        { name: "سلطانة ناصر محمد الفهيد", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت ابراهيم بن سليمان التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت ابراهيم بن صالح الزيدي", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت حمد بن محمد الجطيلي", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت رشيد بن صالح التويجري", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت صالح بن سليمان العجاجي", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية بنت صالح بن محمد العجلان", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية سليمان صالح الغصن", circleName: "ميمونة بنت الحارث" },
+        { name: "سمية ناصر عبدالله الصالح", circleName: "ميمونة بنت الحارث" },
+        { name: "سناء بنت ابراهيم بن حمد الزيداني", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت سليمان بن ابراهيم الحمود", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت صالح بن سليمان الرعوجي", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت عبدالله بن صالح العريني", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت علي بن إبراهيم الحسون", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت محمد بن سليمان السحيباني", circleName: "النوار بنت مالك" },
+        { name: "سناء بنت محمد بن سليمان العقل", circleName: "النوار بنت مالك" },
+        { name: "سناء صالح ابراهيم الشايع", circleName: "النوار بنت مالك" },
+        { name: "سناء عبدالكريم ابراهيم الحميضي", circleName: "النوار بنت مالك" },
+        { name: "سناء ناصر محمد الفهيد", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت ابراهيم بن سليمان التويجري", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت ابراهيم بن صالح الزيدي", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت حمد بن محمد الجطيلي", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت رشيد بن صالح التويجري", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت صالح بن سليمان العجاجي", circleName: "النوار بنت مالك" },
+        { name: "سهى بنت صالح بن محمد العجلان", circleName: "النوار بنت مالك" },
+        { name: "سهى سليمان صالح الغصن", circleName: "النوار بنت مالك" },
+        { name: "سهى ناصر عبدالله الصالح", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت ابراهيم بن حمد الزيداني", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت سليمان بن ابراهيم الحمود", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت صالح بن سليمان الرعوجي", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت عبدالله بن صالح العريني", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت علي بن إبراهيم الحسون", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت محمد بن سليمان السحيباني", circleName: "النوار بنت مالك" },
+        { name: "شريفة بنت محمد بن سليمان العقل", circleName: "النوار بنت مالك" },
+        { name: "شريفة صالح ابراهيم الشايع", circleName: "النوار بنت مالك" },
+        { name: "شريفة عبدالكريم ابراهيم الحميضي", circleName: "النوار بنت مالك" },
+        { name: "شريفة ناصر محمد الفهيد", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت ابراهيم بن سليمان التويجري", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت ابراهيم بن صالح الزيدي", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت حمد بن محمد الجطيلي", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت رشيد بن صالح التويجري", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت صالح بن سليمان العجاجي", circleName: "النوار بنت مالك" },
+        { name: "شعاع بنت صالح بن محمد العجلان", circleName: "النوار بنت مالك" },
+        { name: "شعاع سليمان صالح الغصن", circleName: "النوار بنت مالك" },
+        { name: "شعاع ناصر عبدالله الصالح", circleName: "النوار بنت مالك" },
+        { name: "شهد بنت ابراهيم بن حمد الزيداني", circleName: "الخنساء" },
+        { name: "شهد بنت سليمان بن ابراهيم الحمود", circleName: "الخنساء" },
+        { name: "شهد بنت صالح بن سليمان الرعوجي", circleName: "الخنساء" },
+        { name: "شهد بنت عبدالله بن صالح العريني", circleName: "الخنساء" },
+        { name: "شهد بنت علي بن إبراهيم الحسون", circleName: "الخنساء" },
+        { name: "شهد بنت محمد بن سليمان السحيباني", circleName: "الخنساء" }
+    ];
+
+    let db = {
+        circles: JSON.parse(localStorage.getItem('dar_circles')) || defaultCircles,
+        students: JSON.parse(localStorage.getItem('dar_students')) || rawRealStudents.map((s, idx) => ({ id: "s_" + (idx + 1), name: s.name, circleName: s.circleName, status: "مستمرة" })),
+        attendance: JSON.parse(localStorage.getItem('dar_attendance')) || {}
+    };
+
+    function saveDB() {
+        localStorage.setItem('dar_circles', JSON.stringify(db.circles));
+        localStorage.setItem('dar_students', JSON.stringify(db.students));
+        localStorage.setItem('dar_attendance', JSON.stringify(db.attendance));
+    }
+
+    let currentDate = new Date().toISOString().split('T')[0];
+
+    function initApp() {
+        displayHeaderDate();
+        renderDashboard();
+        renderAttendanceCirclesGrid();
+        renderCirclesManagement();
+        renderReportView();
+    }
+
+    function displayHeaderDate() {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const gregorian = new Date().toLocaleDateString('ar-SA', options);
+        document.getElementById('current-date-display').innerText = gregorian;
+        document.getElementById('print-date-val').innerText = gregorian;
+    }
+
+    function switchView(viewName) {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+        document.getElementById('view-' + viewName).classList.add('active');
+        event.currentTarget.classList.add('active');
+
+        if (viewName === 'dashboard') renderDashboard();
+        if (viewName === 'attendance') {
+            closeCircleAttendance();
+            renderAttendanceCirclesGrid();
+        }
+        if (viewName === 'circles') renderCirclesManagement();
+        if (viewName === 'reports') renderReportView();
+    }
+
+    function renderDashboard() {
+        const totalStudents = db.students.length;
+        const todayAtt = db.attendance[currentDate] || {};
+        let presentCount = 0, absentCount = 0;
+
+        db.students.forEach(s => {
+            if (todayAtt[s.id] === 'حاضرة') presentCount++;
+            else if (todayAtt[s.id] === 'غائبة') absentCount++;
+        });
+
+        const pendingCount = totalStudents - (presentCount + absentCount);
+
+        document.getElementById('stat-total-students').innerText = totalStudents;
+        document.getElementById('stat-present').innerText = presentCount;
+        document.getElementById('stat-absent').innerText = absentCount;
+        document.getElementById('stat-pending').innerText = pendingCount;
+
+        let completedCircles = 0;
+        db.circles.forEach(c => {
+            const circleStudents = db.students.filter(s => s.circleName === c.name);
+            if (circleStudents.length > 0 && circleStudents.every(s => todayAtt[s.id])) completedCircles++;
+        });
+
+        document.getElementById('stat-completed-circles').innerText = completedCircles;
+        document.getElementById('stat-total-circles').innerText = db.circles.length;
+
+        const rate = totalStudents > 0 ? Math.round((presentCount / totalStudents) * 100) : 0;
+        document.getElementById('stat-attendance-rate').innerText = rate + '%';
+
+        const progress = totalStudents > 0 ? Math.round(((presentCount + absentCount) / totalStudents) * 100) : 0;
+        document.getElementById('progress-text').innerText = progress + '%';
+        document.getElementById('progress-bar').style.width = progress + '%';
+    }
+
+    let activeCircleName = null;
+
+    function renderAttendanceCirclesGrid() {
+        const grid = document.getElementById('circles-attendance-grid');
+        grid.innerHTML = '';
+        const todayAtt = db.attendance[currentDate] || {};
+
+        db.circles.forEach(c => {
+            const students = db.students.filter(s => s.circleName === c.name);
+            let present = 0, absent = 0, pending = 0;
+            students.forEach(s => {
+                if (todayAtt[s.id] === 'حاضرة') present++;
+                else if (todayAtt[s.id] === 'غائبة') absent++;
+                else pending++;
+            });
+
+            const card = document.createElement('div');
+            card.className = 'stat-card';
+            card.style.cursor = 'pointer';
+            card.onclick = () => openCircleAttendance(c.name);
+            card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <h3 style="margin: 0; color: var(--primary-dark); font-size: 16px;">${c.name}</h3>
+                    <span style="font-size: 11px; background: var(--mint-bg); padding: 2px 8px; border-radius: 10px; color: var(--primary); font-weight: 700;">${students.length} طالبة</span>
+                </div>
+                <p style="margin: 5px 0 10px; font-size: 12px; color: var(--text-secondary);">المعلمة: ${c.teacher || 'غير محددة'}</p>
+                <div style="display: flex; gap: 10px; font-size: 12px; font-weight: 700;">
+                    <span style="color: var(--success);">حاضرات: ${present}</span>
+                    <span style="color: var(--danger);">غائبات: ${absent}</span>
+                    <span style="color: var(--text-secondary);">باقي: ${pending}</span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function openCircleAttendance(circleName) {
+        activeCircleName = circleName;
+        const circle = db.circles.find(c => c.name === circleName);
+        document.getElementById('detail-circle-name').innerText = circleName;
+        document.getElementById('detail-teacher-name').innerText = 'المعلمة: ' + (circle.teacher || 'غير محددة');
+
+        document.getElementById('attendance-list-view').style.display = 'none';
+        document.getElementById('attendance-detail-view').style.display = 'block';
+        renderStudentsAttendanceTable();
+    }
+
+    function closeCircleAttendance() {
+        activeCircleName = null;
+        document.getElementById('attendance-detail-view').style.display = 'none';
+        document.getElementById('attendance-list-view').style.display = 'block';
+        renderAttendanceCirclesGrid();
+        renderDashboard();
+    }
+
+    function renderStudentsAttendanceTable() {
+        const tbody = document.getElementById('students-attendance-tbody');
+        tbody.innerHTML = '';
+        const todayAtt = db.attendance[currentDate] || {};
+        const students = db.students.filter(s => s.circleName === activeCircleName);
+
+        students.forEach((s, index) => {
+            const status = todayAtt[s.id] || 'لم يتم التحضير';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${s.name}</strong></td>
+                <td><span style="padding: 3px 8px; border-radius: 6px; font-size: 12px; background: ${status === 'حاضرة' ? '#d1fae5' : status === 'غائبة' ? '#fee2e2' : '#f1f5f9'}; color: ${status === 'حاضرة' ? '#065f46' : status === 'غائبة' ? '#991b1b' : '#475569'};">${status}</span></td>
+                <td>
+                    <button class="btn btn-success" style="padding: 5px 12px; font-size: 12px;" onclick="setStudentStatus('${s.id}', 'حاضرة')">حاضرة</button>
+                    <button class="btn btn-danger" style="padding: 5px 12px; font-size: 12px;" onclick="setStudentStatus('${s.id}', 'غائبة')">غائبة</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function setStudentStatus(studentId, status) {
+        if (!db.attendance[currentDate]) db.attendance[currentDate] = {};
+        db.attendance[currentDate][studentId] = status;
+        saveDB();
+        renderStudentsAttendanceTable();
+    }
+
+    function markAllPresent() {
+        if (!db.attendance[currentDate]) db.attendance[currentDate] = {};
+        db.students.filter(s => s.circleName === activeCircleName).forEach(s => {
+            db.attendance[currentDate][s.id] = 'حاضرة';
+        });
+        saveDB();
+        renderStudentsAttendanceTable();
+    }
+
+    function filterStudentsList() {
+        const query = document.getElementById('search-student-input').value.toLowerCase();
+        const tbody = document.getElementById('students-attendance-tbody');
+        tbody.innerHTML = '';
+        const todayAtt = db.attendance[currentDate] || {};
+        const students = db.students.filter(s => s.circleName === activeCircleName && s.name.toLowerCase().includes(query));
+
+        students.forEach((s, index) => {
+            const status = todayAtt[s.id] || 'لم يتم التحضير';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${s.name}</strong></td>
+                <td>${status}</td>
+                <td>
+                    <button class="btn btn-success" style="padding: 5px 12px; font-size: 12px;" onclick="setStudentStatus('${s.id}', 'حاضرة')">حاضرة</button>
+                    <button class="btn btn-danger" style="padding: 5px 12px; font-size: 12px;" onclick="setStudentStatus('${s.id}', 'غائبة')">غائبة</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    let rollCallIndex = 0;
+    let rollCallStudents = [];
+
+    function startRollCall() {
+        rollCallStudents = db.students.filter(s => s.circleName === activeCircleName);
+        if (rollCallStudents.length === 0) {
+            alert('لا توجد طالبات في هذه الحلقة.');
+            return;
+        }
+        rollCallIndex = 0;
+        document.getElementById('attendance-detail-view').style.display = 'none';
+        document.getElementById('roll-call-container').style.display = 'block';
+        showNextRollCallStudent();
+    }
+
+    function showNextRollCallStudent() {
+        if (rollCallIndex >= rollCallStudents.length) {
+            alert('تم الانتهاء من نداء جميع طالبات الحلقة بنجاح.');
+            exitRollCall();
+            return;
+        }
+        const s = rollCallStudents[rollCallIndex];
+        document.getElementById('roll-call-progress').innerText = `الطالبة ${rollCallIndex + 1} من ${rollCallStudents.length}`;
+        document.getElementById('roll-call-circle-info').innerText = activeCircleName;
+        document.getElementById('roll-call-student-name').innerText = s.name;
+    }
+
+    function recordRollCallStatus(status) {
+        const s = rollCallStudents[rollCallIndex];
+        if (!db.attendance[currentDate]) db.attendance[currentDate] = {};
+        db.attendance[currentDate][s.id] = status;
+        saveDB();
+        rollCallIndex++;
+        showNextRollCallStudent();
+    }
+
+    function exitRollCall() {
+        document.getElementById('roll-call-container').style.display = 'none';
+        document.getElementById('attendance-detail-view').style.display = 'block';
+        renderStudentsAttendanceTable();
+    }
+
+    function renderCirclesManagement() {
+        const tbody = document.getElementById('circles-management-tbody');
+        tbody.innerHTML = '';
+
+        db.circles.forEach(c => {
+            const count = db.students.filter(s => s.circleName === c.name).length;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${c.name}</strong></td>
+                <td><input type="text" value="${c.teacher || ''}" onchange="updateTeacher('${c.name}', this.value)" style="padding: 6px; border-radius: 6px; border: 1px solid var(--border-clr);"></td>
+                <td>${count} طالبة</td>
+                <td>
+                    <button class="btn" style="padding: 5px 12px; font-size: 12px;" onclick="openCircleStudentsModal('${c.name}')">إدارة الطالبات</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function updateTeacher(circleName, newTeacher) {
+        const c = db.circles.find(x => x.name === circleName);
+        if (c) {
+            c.teacher = newTeacher;
+            saveDB();
+        }
+    }
+
+    function openCircleStudentsModal(circleName) {
+        const modal = document.getElementById('circle-modal');
+        document.getElementById('modal-title').innerText = `طالبات حلقة: ${circleName}`;
+        const students = db.students.filter(s => s.circleName === circleName);
+        
+        let html = `
+            <div style="margin-bottom: 15px; display: flex; gap: 10px;">
+                <input type="text" id="modal-new-student-name" placeholder="اسم الطالبة الجديدة..." style="flex:1; padding: 8px; border-radius: 6px; border: 1px solid var(--border-clr);">
+                <button class="btn" style="padding: 8px 15px;" onclick="addNewStudentToCircle('${circleName}')">إضافة</button>
+            </div>
+            <div style="max-height: 300px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead><tr><th>اسم الطالبة الحقيقي</th><th>الإجراء</th></tr></thead>
+                    <tbody>
+        `;
+        students.forEach(s => {
+            html += `
+                <tr>
+                    <td><input type="text" value="${s.name}" onchange="updateStudentName('${s.id}', this.value)" style="border:none; background:transparent; width:100%; font-weight:700;"></td>
+                    <td><button class="btn btn-danger" style="padding: 3px 8px; font-size: 11px;" onclick="deleteStudent('${s.id}', '${circleName}')">حذف</button></td>
+                </tr>
+            `;
+        });
+        html += `</tbody></table></div>`;
+
+        document.getElementById('modal-body').innerHTML = html;
+        modal.style.display = 'flex';
+    }
+
+    function addNewStudentToCircle(circleName) {
+        const input = document.getElementById('modal-new-student-name');
+        const name = input.value.trim();
+        if (!name) return;
+        db.students.push({ id: 's_' + Date.now(), name: name, circleName: circleName, status: 'مستمرة' });
+        saveDB();
+        openCircleStudentsModal(circleName);
+    }
+
+    function updateStudentName(studentId, newName) {
+        const s = db.students.find(x => x.id === studentId);
+        if (s) { s.name = newName; saveDB(); }
+    }
+
+    function deleteStudent(studentId, circleName) {
+        db.students = db.students.filter(x => x.id !== studentId);
+        saveDB();
+        openCircleStudentsModal(circleName);
+    }
+
+    function closeModal() {
+        document.getElementById('circle-modal').style.display = 'none';
+        renderCirclesManagement();
+    }
+
+    function renderReportView() {
+        const todayAtt = db.attendance[currentDate] || {};
+        const tbody = document.getElementById('report-table-tbody');
+        const printTbody = document.getElementById('print-table-tbody');
+        tbody.innerHTML = '';
+        printTbody.innerHTML = '';
+
+        let totalStudentsSum = 0, totalPresentSum = 0, totalAbsentSum = 0;
+
+        db.circles.forEach(c => {
+            const students = db.students.filter(s => s.circleName === c.name);
+            let present = 0, absent = 0;
+            students.forEach(s => {
+                if (todayAtt[s.id] === 'حاضرة') present++;
+                else if (todayAtt[s.id] === 'غائبة') absent++;
+            });
+
+            totalStudentsSum += students.length;
+            totalPresentSum += present;
+            totalAbsentSum += absent;
+
+            const rowHTML = `
+                <td>${c.name}</td>
+                <td>${c.teacher || 'غير محددة'}</td>
+                <td style="font-weight: 800; color: var(--primary-dark);">${students.length}</td>
+                <td style="color: var(--success);">${present}</td>
+                <td style="color: var(--danger);">${absent}</td>
+            `;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = rowHTML;
+            tbody.appendChild(tr);
+
+            const ptr = document.createElement('tr');
+            ptr.innerHTML = rowHTML;
+            printTbody.appendChild(ptr);
+        });
+
+        document.getElementById('summary-total').innerText = totalStudentsSum;
+        document.getElementById('summary-present').innerText = totalPresentSum;
+        document.getElementById('summary-absent').innerText = totalAbsentSum;
+        const rate = totalStudentsSum > 0 ? Math.round((totalPresentSum / totalStudentsSum) * 100) : 0;
+        document.getElementById('summary-rate').innerText = rate + '%';
+
+        document.getElementById('print-summary-total').innerText = totalStudentsSum;
+        document.getElementById('print-summary-present').innerText = totalPresentSum;
+        document.getElementById('print-summary-absent').innerText = totalAbsentSum;
+    }
+
+    window.onload = initApp;
+</script>
+</body>
+</html>
